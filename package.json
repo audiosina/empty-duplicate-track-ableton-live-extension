@@ -1,5 +1,5 @@
 {
-  "name": "sina-empty-duplicate-track",
+  "name": "audiosina-empty-duplicate-track",
   "version": "1.0.0",
   "main": "dist/extension.js",
   "engines": {

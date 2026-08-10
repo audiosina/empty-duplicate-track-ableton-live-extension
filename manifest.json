@@ -1,5 +1,5 @@
 {
-    "name": "sina-empty-duplicate-track",
+    "name": "Audiosina Empty Duplicate Track",
     "author": "Sina Siadat",
     "entry": "dist/extension.js",
     "version": "1.0.0",

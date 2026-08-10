@@ -1,8 +1,5 @@
 import {
   initialize,
-  Clip,
-  ClipSlot,
-  DataModelObject,
   Track,
   type ActivationContext,
   type ContextMenuScope,
@@ -13,26 +10,20 @@ import {
 
 type Context = ExtensionContext<"1.0.0">;
 
-const COMMAND_ID = "sina-empty-duplicate-track.emptyDuplicate";
+const COMMAND_ID = "audiosina-empty-duplicate-track.emptyDuplicate";
 const MENU_LABEL = "Duplicate Track Without Clips";
 
-// Track headers are the natural home for this. The clip and slot scopes are
-// entry points onto the same action, resolving to the track that owns them.
-const SCOPES: ContextMenuScope<"1.0.0">[] = [
-  "AudioTrack",
-  "MidiTrack",
-  "ClipSlot",
-  "AudioClip",
-  "MidiClip",
-];
+// Track headers only. The action is about the track as a whole, so hanging it
+// off clips or slots would just crowd menus that are already long.
+const SCOPES: ContextMenuScope<"1.0.0">[] = ["AudioTrack", "MidiTrack"];
 
 export function activate(activation: ActivationContext) {
   const context = initialize(activation, "1.0.0");
 
   context.commands.registerCommand(COMMAND_ID, (...args) => {
-    const track = resolveTrack(context, args[0] as Handle);
+    const track = context.getObjectFromHandle(args[0] as Handle, Track);
     if (!track) {
-      console.error("Could not resolve a track from the clicked object.");
+      console.error("Could not resolve the clicked track.");
       return;
     }
 
@@ -85,7 +76,7 @@ function clearClips(track: Track<"1.0.0">): Promise<void>[] {
   // A clip can surface in both `arrangementClips` and a take lane, so dedupe
   // by instance, which works because the SDK caches one object per handle,
   // to avoid a double delete of the same clip.
-  const arrangementClips = new Set<Clip<"1.0.0">>(track.arrangementClips);
+  const arrangementClips = new Set(track.arrangementClips);
   for (const lane of track.takeLanes) {
     for (const clip of lane.clips) {
       arrangementClips.add(clip);
@@ -108,31 +99,4 @@ function descendantsOf(song: Song<"1.0.0">, parent: Track<"1.0.0">) {
     }
     return false;
   });
-}
-
-/** The clicked object is a track, or something that lives on one. */
-function resolveTrack(context: Context, handle: Handle): Track<"1.0.0"> | null {
-  const clicked = context.getObjectFromHandle(handle, DataModelObject);
-  if (clicked instanceof Track) {
-    return clicked;
-  }
-
-  const { tracks } = context.application.song;
-
-  if (clicked instanceof ClipSlot) {
-    return tracks.find((t) => t.clipSlots.includes(clicked)) ?? null;
-  }
-
-  if (clicked instanceof Clip) {
-    return (
-      tracks.find(
-        (t) =>
-          t.arrangementClips.includes(clicked) ||
-          t.clipSlots.some((slot) => slot.clip === clicked) ||
-          t.takeLanes.some((lane) => lane.clips.includes(clicked)),
-      ) ?? null
-    );
-  }
-
-  return null;
 }
