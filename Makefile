@@ -1,7 +1,7 @@
 .PHONY: start build package release version \
         bump-major bump-minor bump-patch live-log
 
-# Needs the beta Live with Preferences -> Extensions -> Developer Mode enabled,
+# Needs the beta Live with Settings -> Extensions -> Developer Mode enabled,
 # and there is no hot reload: every source change needs a Ctrl-C and a re-run.
 start:
 	npm run start
